@@ -1,0 +1,44 @@
+# What has to hold before anything is merged.
+#
+# This firmware goes into a downlight that is fitted into a ceiling, so a
+# configuration that does not build is found by taking the fitting back down.
+# The point of this check is to find it here instead.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    name: Validate configuration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # Unpinned on purpose: the failure worth catching is an upstream release
+      # changing a key this config still uses, and a pin would hide exactly
+      # that until the day of a flash.
+      - run: pip install esphome
+
+      - run: esphome version
+
+      # secrets.yaml is gitignored, and validation only needs the keys to
+      # resolve, not to be true. The committed example is the source, so a new
+      # secret cannot be used without being documented there first.
+      - run: cp secrets.yaml.example secrets.yaml
+
+      - run: esphome config downlight-cb3s-rgbww.yaml
