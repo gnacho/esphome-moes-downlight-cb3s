@@ -1,7 +1,11 @@
-# Replace with your own Wi-Fi credentials, API key and OTA password in secrets.yaml
-# Example secrets.yaml:
-# wifi_ssid: "your_ssid"
-# wifi_password: "your_password"
+# Wi-Fi credentials live in secrets.yaml next to this file. Copy
+# secrets.yaml.example and fill it in; it is gitignored.
+
+# The two names this device is known by, on the network and in Home Assistant.
+# Change them before flashing a second unit, or both will answer to one name.
+substitutions:
+  device_name: downlight-cb3s
+  friendly_name: Downlight
 
 esphome:
   name: ${device_name}
